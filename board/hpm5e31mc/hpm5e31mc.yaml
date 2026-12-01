@@ -1,0 +1,25 @@
+# Copyright (c) 2026 HPMicro
+# SPDX-License-Identifier: BSD-3-Clause
+#
+# hpm5e31mc / B-HM-5E00-24V
+# 24V FOC + EtherCAT 双口方案开发板，MCU = HPM5E31IPB1（eLQFP100，片内 1MB flash）
+#
+# start_gui 依据与本文件同名的 <board>.yaml 识别板级文件夹；
+# openocd 板级配置见同目录 hpm5e31mc.cfg。
+
+board:
+    soc: HPM5E31            # 芯片型号（与 soc/HPM5E00/HPM5E31 对应）
+    device: HPM5E31xGNx     # J-Link 连接用的器件名
+    openocd-soc: hpm5e00    # boards/openocd/soc/hpm5e00.cfg
+    openocd-probe: ft2232   # boards/openocd/probes/ft2232.cfg（可按需改 jlink/cmsis_dap）
+    on-board-flash:
+      type: qspi-nor-flash
+      size: 1M              # HPM5E31 片内 1MB flash，链接脚本用
+    feature:
+      - board_qei                # QEI1 霍尔/ABZ 编码器
+      - board_motor_control      # PWM0 + ADC 三相电流采样
+      - board_wkup_pin           # WKUP 按键
+      # 未声明：board_enet_phy（本板无 ENET0 PHY，只有 ESC0 双口）、
+      #        board_eeprom_i2c（用 flash 模拟 EEPROM）、
+      #        board_adc16_diff（无差分 ADC 引脚对）、
+      #        board_usb_otg（USB 纯 device）、board_gpt_pin（PWM 测量待改板）
