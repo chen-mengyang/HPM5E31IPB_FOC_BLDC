@@ -102,6 +102,22 @@
 3. 电机调试：烧录 bldc/foc 例程，OLED 可显示运行状态；外部 PWM 接 CN5 第 5 脚可测占空比
 4. EtherCAT：主站（TwinCAT 等）加载 ESI 描述；IO 测试用 ecat_io 例程
 
+## 软件使用（拿到板子后如何跑起来）
+
+本板卡的软件形态是 HPM SDK 自定义板级支持包（BSP），位于本仓库 `board/hpm5e31mc/`，**不修改 SDK 任何源码**。拿到板子后：
+
+1. 准备开发环境：克隆官方 `hpmicro/hpm_sdk`（建议放进官方 `sdk_env` 目录结构内），装 RISC-V 工具链（rv32imac_zicsr_zifencei multilib），推荐直接用官方 sdk_env 整合包（自带 start_gui / CMake / Ninja）。
+2. 安装 BSP（两步复制，无需改任何代码）：
+   - 本仓库 `board/hpm5e31mc/` 整个文件夹 → `hpm_sdk/boards/hpm5e31mc/`
+   - 本仓库 `board/hpm5e31mc/hpm5e31mc.cfg` → `hpm_sdk/boards/openocd/boards/hpm5e31mc.cfg`
+3. start_gui 里 Board 选 **hpm5e31mc**，选例程（hello_world / uart_tamagawa / ecat_io / ecat_cia402 / bldc_foc 均已验证），Generate 生成工程后编译烧录。
+
+下载器默认 **FT2232HL**（BSP 已按此配置）；换其他调试器只需改 `hpm5e31mc.yaml` 的 `openocd-probe` 字段。
+
+完整图文步骤（环境准备、命令行编译、openocd 烧录命令、常见问题）见 **[docs/Software_Usage_zh.md](docs/Software_Usage_zh.md)**；板卡 BSP 的详细引脚实现说明见 `board/hpm5e31mc/README_zh.rst`。
+
 ## 相关文档
 
-设计文档（设计细节与原理图说明）位于原金山云文档同目录；本仓库 README 由「功能描述」与「软硬件接口说明」合并整理。
+- 原理图（v1.2 两页 PNG）与 EDA 网表：`docs/hardware/`
+- 软件使用说明：`docs/Software_Usage_zh.md`
+- 本仓库 README 由「功能描述」与「软硬件接口说明」合并整理。
