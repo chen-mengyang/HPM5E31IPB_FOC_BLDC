@@ -2,7 +2,7 @@
 
 基于先楫 HPM5E31（HPM5E31IPB1，eLQFP100）的 24V 电机驱动方案开发板：EtherCAT 从站双口 + FOC/BLDC 驱动 + 三类编码器接口 + OLED 显示。交付完整设计方案（原理图 + 驱动源码 + 应用例程），软件基于官方 hpm_sdk 例程，仅做板级宏适配（pinmux + board.h）。
 
-> 状态：定版·已验证（对应原理图 HPM5E_FOC_ETHERCAT v1.2，EDA Bridge 实时网表核验）｜文档更新：2026-11-11
+> 状态：定版·已验证（对应原理图 HPM5E_FOC_ETHERCAT v1.2，EDA Bridge 实时网表核验）｜文档更新：2026-12-01
 
 - 产品线：方案开发板（B）
 - 产品编码：B-HM-5E00-24V（B=方案开发板线，HM=HPM 系列，5E00=芯片型号，24V=供电电压规格码）
@@ -15,8 +15,8 @@
 | 1 | EtherCAT 从站双口 | P0(IN)+P1(OUT)，内置 ESC0，PHY=JL1111-NCG21 ×2，flash 模拟 EEPROM，PHY 复位/Link 指示齐全 |
 | 2 | BLDC/FOC 电机驱动 | PWM0 六路官方互补对（PD0~PD5），FD6288Q 预驱 + NCE7560K 三相桥，硬件死区+互锁 |
 | 3 | 三相电流采样 | IA/IB/IC（PF27/PF24/PF19），RS624XQ 差分调理、VREF=1.65V 偏置，ADC0/1 双通可同步采样 |
-| 4 | 母线电流采样 | IBUS=PF22，母线分流电阻（1mΩ）差分检测，软件过流保护 |
-| 5 | 母线电压与温度 | VBUS=PF21（24V 标定分压）、NTC=PF23，软件过欠压/过温保护 |
+| 4 | 母线电流采样 | IBUS=PF23，母线分流电阻（1mΩ）差分检测，软件过流保护 |
+| 5 | 母线电压与温度 | VBUS=PF21（24V 标定分压）、NTC=PF22，软件过欠压/过温保护 |
 | 6 | 编码器接口 ×3 | QEI1 霍尔/ABZ（CN5 口，PB29/30/31）、SPI1 绝对值编码器（CN47，PC10~13）、多摩川 485（UART0+PA02 硬件 DE，SN65HVD75D） |
 | 7 | PWM 占空比测量 | CN5 第 5 脚输入 → PC16（1K 串阻+下拉+滤波），TRGM 路由 GPTMR 输入捕获，测外部 PWM 频率/占空比 |
 | 8 | CAN 总线 | MCAN3（PC14/15）经收发器至 CN10 端子 |
@@ -61,7 +61,7 @@
 | 启动配置 | 板上电阻 | PA2/PA3 各 10K 下拉 | 复位采样 [PA03:PA02]=00 | 固定 NOR flash 启动；串口 ISP 经 485 口（UART0）或 USB0 |
 | PWM 测量输入 | CN5 第 5 脚 | → R103 1K → PC16 | 3.3V 域，R105 1K 下拉 + C85 100nF | TRGM 路由 GPTMR 输入捕获；C85 截止约 3kHz，高频 PWM 建议改 1nF |
 
-> 电流/电压/温度采样点（IA=PF27、IB=PF24、IC=PF19、IBUS=PF22、VBUS=PF21、NTC=PF23）均在板内，板上留有对应单针测试点（CN20 IA / CN21 IB / CN14 IBUS / CN40 VBUS / CN13 VREF / CN16 偏置中点等）。
+> 电流/电压/温度采样点（IA=PF27、IB=PF24、IC=PF19、IBUS=PF23、VBUS=PF21、NTC=PF22）均在板内，板上留有对应单针测试点（CN20 IA / CN21 IB / CN14 IBUS / CN40 VBUS / CN13 VREF / CN16 偏置中点等）。
 
 ### 接线步骤
 
@@ -78,7 +78,7 @@
 - EtherCAT Link 灯：RJ45 内置灯由 PHY JL1111 LED1 脚驱动，MCU 经 PB27/PB28 读取链路状态
 - 电源指示灯：PWR_LED（板载）
 - 输入保护：防反接 MOS + TVS + 自恢复保险丝（485 口）
-- 软件保护：IBUS（PF22）过流检测、VBUS（PF21）过欠压检测、NTC（PF23）过温保护
+- 软件保护：IBUS（PF23）过流检测、VBUS（PF21）过欠压检测、NTC（PF22）过温保护
 
 ## 软件接口与协议
 
